@@ -1,7 +1,5 @@
 #include <algorithm>
 #include <array>
-#include <cstdint>
-#include <cstdlib>
 #include <cstdio>
 #include <fstream>
 #include <memory>
@@ -14,11 +12,67 @@
 #include <vector>
 #include <SQLiteCpp/SQLiteCpp.h>
 #include <utilities.h>
+#include <string>
+#include <vector>
+#include <plugins/threat_detection/classifier.cpp>
 
-struct Repo {
-    std::string platform;
+class RepoName {
+private:
+    std::string platform_id;
     std::string owner_name;
     std::string repo_name;
+
+public:
+    RepoName(std::string repo_id){
+        std::stringstream stream(repo_id);
+        if (!std::getline(stream, platform_name, '/') ||
+            !std::getline(stream, owner_name, '/') ||
+            !std::getline(stream, repo_name)) {
+            return;
+        }
+
+        std::ranges::transform(platform_id, platform_id.begin(), ::tolower);
+        std::ranges::transform(owner_name, owner_name.begin(), ::tolower);
+        std::ranges::transform(repo_name, repo_name.begin(), ::tolower);
+    }
+
+    std::string get_repo_id() const {
+        return platform_id + "/" + owner_name + "/" + repo_name;
+    }
+
+    std::string get_repo_name() const {
+        return repo_name;
+    }
+
+    std::string get_repo_url() const {
+        return get_platform_url() + "/" + owner_name + "/" + repo_name;
+    }
+
+    std::string get_owner_id() const {
+        return platform_id + "/" + owner_name;
+    }
+
+    std::string get_platform_id() const {
+        return platform_id;
+    }
+
+    std::string get_owner_name() const {
+        return owner_name;
+    }
+
+    std::string get_platform_name() const {
+        if (platform_id == "gh") {
+            return "github";
+        }
+        return "codeberg";
+    }
+
+    std::string get_platform_url() const {
+        if (platform_id == "gh") {
+            return "https://github.com";
+        }
+        return "https://codeberg.org";
+    }
 };
 
 const std::vector<std::string> all_possible_readme_filenames = {
@@ -80,12 +134,6 @@ const std::vector<std::string> all_possible_readme_filenames = {
     "Readme.creole",
     "readme.creole"
 };
-
-
-
-
-#include <string>
-#include <vector>
 
 const std::vector<std::string> all_possible_license_filenames = {
     "LICENSE",
@@ -153,10 +201,6 @@ const std::vector<std::string> all_possible_license_filenames = {
     "copyright.md"
 };
 
-
-
-
-
 class RepoGitFolderHandler {
 private:
     std::string clone_folder;
@@ -186,7 +230,7 @@ private:
 
 
 public:
-    RepoGitFolderHandler(const Repo& repo, const std::string& folder)
+    RepoGitFolderHandler(const RepoName& repo, const std::string& folder)
         : clone_folder(folder) {
 
         std::string repo_url =
@@ -234,23 +278,21 @@ public:
     }
 };
 
-bool threat_detected(const Repo& repo);
+bool threat_detected(const RepoName& repo, const std::string& clone_dir) {
+    RepoGitFolderHandler handler(repo, clone_dir);
+    
+    std::string readme = handler.get_readme_content();
+    
+    if (!readme.empty()) {
+        return !if_text_safe_or_not(readme);
+    }
 
-void mark_in_database_for_manual_review(SQLite::Database& database, const Repo& repo);
-
-void Index_repo(SQLite::Database& database, const Repo& repo);
-
-Repo split_repo_id_into_parts(const std::string& id)
-{
-    Repo repo;
-    std::stringstream ss(id);
-
-    std::getline(ss, repo.platform, '/');
-    std::getline(ss, repo.owner_name, '/');
-    std::getline(ss, repo.repo_name);
-
-    return repo;
+    return false;
 }
+
+void mark_in_database_for_manual_review(SQLite::Database& database, const RepoName& repo);
+
+void Index_repo(SQLite::Database& database, const RepoName& repo);
 
 int main()
 {
@@ -261,12 +303,12 @@ int main()
     SQLite::Statement check_repo_in_repos_query(db, "SELECT 1 FROM repos WHERE id = ? LIMIT 1");
     SQLite::Statement check_owner_in_banned_users_query(db, "SELECT 1 FROM banned_users WHERE id = ? LIMIT 1");
 
-    std::vector<Repo> repos_to_index;
+    std::vector<RepoName> repos_to_index;
 
     char line[500];
 
     while (input_file.getline(line, sizeof(line))) {
-        const auto raw_repo = "gh/" + std::string(line);
+        const auto raw_repo = std::string(line);
         const auto repo = split_repo_id_into_parts(raw_repo);
 
         check_repo_in_repos_query.bind(1, raw_repo);
@@ -283,8 +325,14 @@ int main()
     }
 
     #pragma omp parallel for num_threads(2)
-    for (const Repo& repo : repos_to_index) {
-        if (threat_detected(repo)) {
+    for (const RepoName& repo : repos_to_index) {
+        std::string clone_dir = "./tmp/cloned_repos/" + repo.platform + "/" + repo.owner_name + "/" + repo.repo_name;
+        RepoGitFolderHandler handler(repo, clone_dir);
+        
+        std::string license_type = handler.get_license_type();
+        std::cout << "Repository " << repo.repo_name << " has license: " << license_type << std::endl;
+
+        if (threat_detected(repo, clone_dir)) {
             mark_in_database_for_manual_review(db, repo);
         } else {
             Index_repo(db, repo);
