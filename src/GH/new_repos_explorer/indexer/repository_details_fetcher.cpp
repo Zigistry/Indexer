@@ -6,12 +6,8 @@
 #include <nlohmann/json.hpp>
 #include <string>
 #include <thread>
+#include <utilities/utilities.h>
 
-struct Repo {
-    std::string platform;
-    std::string owner_name;
-    std::string repo_name;
-};
 
 const std::string fetch_repo_gql_query_fragment = R"""(
 fragment RepoFields on Repository {
@@ -29,20 +25,6 @@ fragment RepoFields on Repository {
   }
   watchers {
     totalCount
-  }
-  defaultBranchRef {
-    name
-    target {
-      ... on Commit {
-        oid
-      }
-    }
-  }
-  licenseInfo {
-    spdxId
-  }
-  primaryLanguage {
-    name
   }
   owner {
     login
@@ -67,17 +49,12 @@ fragment RepoFields on Repository {
       publishedAt
     }
   }
-  languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
-    nodes {
-      name
-    }
-  }
 }
 )""";
 
-nlohmann::json fetch_repository_from_github(const Repo& repo)
+nlohmann::json fetch_repository_from_github(const RepoName& repo)
 {
-    const std::string repository_id = repo.platform + "/" + repo.owner_name + "/" + repo.repo_name;
+    const std::string repository_id = repo.get_repo_id();
 
     const char* github_api_token = std::getenv("GH_API_KEY");
     if (github_api_token == nullptr) {
@@ -98,8 +75,8 @@ nlohmann::json fetch_repository_from_github(const Repo& repo)
         {
             "variables",
             {
-                { "owner", repo.owner_name },
-                { "name", repo.repo_name },
+                { "owner", repo.get_owner_name() },
+                { "name", repo.get_repo_name() },
             },
         },
     };

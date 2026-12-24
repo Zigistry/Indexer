@@ -1,4 +1,13 @@
+#pragma once
+
+#include <algorithm>
+#include <cctype>
+#include <cstdint>
+#include <fstream>
 #include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
 
 struct Range {
     time_t low;
@@ -104,7 +113,7 @@ public:
     RepoGitFolderHandler(const RepoName& repo, const std::string& folder)
         : clone_folder(folder) {
 
-        std::string repo_url = repo.get_platform_url();
+        std::string repo_url = repo.get_repo_url();
 
         run_command("git clone --depth 1 " + repo_url + " " + clone_folder);
     }

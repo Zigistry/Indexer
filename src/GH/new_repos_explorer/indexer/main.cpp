@@ -38,7 +38,8 @@ void mark_in_database_for_manual_review(SQLite::Database& database, const RepoNa
 }
 
 void Index_repo(SQLite::Database& database, const RepoName& repo) {
-
+    fetch_repository_from_github(repo);
+    fetch_readme_and_extract_keywords();
 }
 
 int main()
@@ -55,13 +56,12 @@ int main()
     char line[500];
 
     while (input_file.getline(line, sizeof(line))) {
-        const auto raw_repo = std::string(line);
-        const auto repo = split_repo_id_into_parts(raw_repo);
+        const RepoName repo(line);
 
-        check_repo_in_repos_query.bind(1, raw_repo);
+        check_repo_in_repos_query.bind(1, repo.get_repo_id());
         const bool repo_already_exists = check_repo_in_repos_query.executeStep();
 
-        check_owner_in_banned_users_query.bind(1, repo.owner_name);
+        check_owner_in_banned_users_query.bind(1, repo.get_owner_id());
         const bool owner_is_banned = check_owner_in_banned_users_query.executeStep();
 
         if (repo_already_exists || owner_is_banned) {
@@ -77,7 +77,7 @@ int main()
         RepoGitFolderHandler handler(repo, clone_dir);
 
         std::string license_type = handler.get_license_type();
-        std::cout << "Repository " << repo.repo_name << " has license: " << license_type << std::endl;
+        std::cout << "Repository " << repo.get_repo_name() << " has license: " << license_type << std::endl;
 
         if (threat_detected(repo, clone_dir)) {
             mark_in_database_for_manual_review(db, repo);
@@ -87,8 +87,6 @@ int main()
         if (!handler.zig_is_used_in_the_repo()) {
             return;
         }
-
-        if()
     }
 
     return 0;

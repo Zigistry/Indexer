@@ -17,7 +17,7 @@
 #include <utilities.h>
 
 void index_range(Range range, std::string cursor,
-    std::vector<std::string>& all_repos, const std::string repo_topic, const std::string github_token)
+    std::vector<RepoName>& all_repos, const std::string repo_topic, const std::string github_token)
 {
     const std::string query = R"""(
 
@@ -96,9 +96,9 @@ void index_range(Range range, std::string cursor,
             retry_amount = 0;
 
             for (const auto& repo : response_as_json["data"]["search"]["nodes"]) {
-                const std::string repo_full_name = repo["nameWithOwner"];
+                const RepoName repo_name("gh/" + repo["nameWithOwner"]);
 
-                all_repos.push_back(repo_full_name);
+                all_repos.push_back(repo_name);
             }
 
             const bool has_next = response_as_json["data"]["search"]["pageInfo"]["hasNextPage"];
@@ -172,11 +172,11 @@ int main(int argc, char* argv[])
         all_ranges.push_back(current_range);
     }
 
-    std::vector<std::string> all_repos;
+    std::vector<RepoName> all_repos;
 
     #pragma omp parallel for num_threads(8) shared(all_repos)
     for (const Range& range : all_ranges) {
-        std::vector<std::string> this_repos;
+        std::vector<RepoName> this_repos;
         index_range(range, "", this_repos, repo_topic, github_token);
         #pragma omp critical
         all_repos.insert(all_repos.end(), this_repos.begin(), this_repos.end());
@@ -184,8 +184,8 @@ int main(int argc, char* argv[])
 
     std::ofstream file("./tmp/github_every_repo_name_and_owner_name.txt", std::ios::out);
 
-    for (const auto& repo : all_repos) {
-        file << repo << '\n';
+    for (const RepoName& repo : all_repos) {
+        file << repo.get_repo_id() << '\n';
     }
     return 0;
 }
