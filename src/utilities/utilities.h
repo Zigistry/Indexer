@@ -144,6 +144,13 @@ public:
         return tags;
     }
 
+    bool zig_is_used_in_the_repo() {
+        std::string output = run_command(
+            "find " + clone_folder + " -name '*.zig' -print -quit"
+        );
+        return !output.empty();
+    }
+
     std::string get_build_zig_zon_content() {
         return read_file(clone_folder + "/build.zig.zon");
     }

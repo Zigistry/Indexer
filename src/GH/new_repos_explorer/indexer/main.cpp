@@ -28,9 +28,18 @@ bool threat_detected(const RepoName& repo, const std::string& clone_dir) {
     return false;
 }
 
-void mark_in_database_for_manual_review(SQLite::Database& database, const RepoName& repo);
+void mark_in_database_for_manual_review(SQLite::Database& database, const RepoName& repo) {
+    SQLite::Statement check_repo_in_repos_query(database, "INSERT INTO BANNED_REPOS values(?, ?, ?)");
 
-void Index_repo(SQLite::Database& database, const RepoName& repo);
+    const time_t current_time = time(NULL);
+    check_repo_in_repos_query.bind(1, repo.get_repo_id());
+    check_repo_in_repos_query.bind(2, current_time);
+    check_repo_in_repos_query.bind(3, "This repository was flagged by thread detection.");
+}
+
+void Index_repo(SQLite::Database& database, const RepoName& repo) {
+
+}
 
 int main()
 {
@@ -66,15 +75,20 @@ int main()
     for (const RepoName& repo : repos_to_index) {
         std::string clone_dir = "./tmp/cloned_repos/" + repo.get_owner_id();
         RepoGitFolderHandler handler(repo, clone_dir);
-        
+
         std::string license_type = handler.get_license_type();
         std::cout << "Repository " << repo.repo_name << " has license: " << license_type << std::endl;
 
         if (threat_detected(repo, clone_dir)) {
             mark_in_database_for_manual_review(db, repo);
-        } else {
-            Index_repo(db, repo);
+            return;
         }
+
+        if (!handler.zig_is_used_in_the_repo()) {
+            return;
+        }
+
+        if()
     }
 
     return 0;
