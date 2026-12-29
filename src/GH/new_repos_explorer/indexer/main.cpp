@@ -37,9 +37,13 @@ void mark_in_database_for_manual_review(SQLite::Database& database, const RepoNa
     check_repo_in_repos_query.bind(3, "This repository was flagged by thread detection.");
 }
 
-void Index_repo(SQLite::Database& database, const RepoName& repo) {
-    fetch_repository_from_github(repo);
-    fetch_readme_and_extract_keywords();
+void Index_repo(SQLite::Database& db, const RepoName& repo, RepoGitFolderHandler handler) {
+    const std::string readme_content = handler.get_readme_content();
+    const std::string sanitized_readme = remove_emojis(readme_content);
+    SQLite::Statement add_readme_to_db(db, R"""(
+    )""");
+
+
 }
 
 int main()
@@ -87,6 +91,8 @@ int main()
         if (!handler.zig_is_used_in_the_repo()) {
             return;
         }
+
+        Index_repo(handler);
     }
 
     return 0;

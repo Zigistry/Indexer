@@ -11,19 +11,17 @@
 
 const std::string fetch_repo_gql_query_fragment = R"""(
 fragment RepoFields on Repository {
-  name
   description
-  pushedAt
   createdAt
   isArchived
   isDisabled
   isFork
   forkCount
   stargazerCount
-  issues {
+  issues(first: 1) {
     totalCount
   }
-  watchers {
+  watchers(first: 1) {
     totalCount
   }
   owner {
@@ -42,7 +40,7 @@ fragment RepoFields on Repository {
       }
     }
   }
-  releases(first: 5, orderBy: { field: CREATED_AT, direction: DESC }) {
+  releases(first: 100, orderBy: { field: CREATED_AT, direction: DESC }) {
     nodes {
       tagName
       isPrerelease

@@ -10,7 +10,7 @@
 */
 
 CREATE TABLE users (
-  id VARCHAR(45) PRIMARY KEY COLLATE NOCASE,
+  id VARCHAR(45) NOT NULL PRIMARY KEY COLLATE NOCASE,
   avatar_id VARCHAR(65) NOT NULL,
   -- This is the id of the platform like gh or cb.
   platform_id VARCHAR(2) NOT NULL COLLATE NOCASE,
@@ -18,9 +18,13 @@ CREATE TABLE users (
 );
 
 CREATE TABLE repos (
+  -- Why this?
+  -- I am using this for search results.
+  -- The fts5 gives search results on basis of 
+  search_id INTEGER PRIMARY KEY,
   -- The username is 40 characters at max, repo name is 100 and the key and slashes is 5
   -- Hence, I can keep this at 150.
-  id VARCHAR(150) PRIMARY KEY COLLATE NOCASE,
+  id VARCHAR(150) NOT NULL UNIQUE COLLATE NOCASE,
   -- 40 + the key and the slash i.e 3, so I think best is 45 for htis.
   owner VARCHAR(45) NOT NULL COLLATE NOCASE,
   -- GH CB like, 2 characters
@@ -60,11 +64,15 @@ CREATE TABLE repos (
 );
 
 CREATE VIRTUAL TABLE repo_search USING fts5 (
-    repo_id UNINDEXED,                           -- e.g. "gh/zigzap/zap"
-    keywords,
+    name, topics, description, readme,
+    content = '', contentless_delete = 1,
     prefix = '2 3 4',
-    tokenize = 'porter unicode61'
+    tokenize = "porter unicode61 tokenchars '+#'"
 );
+
+CREATE TRIGGER repos_search_delete AFTER DELETE ON repos BEGIN
+    DELETE FROM repo_search WHERE rowid = old.search_id;
+END;
 
 -- Doing this to make sure, no duplicate repo_id is added.
 -- I will be using this query:
@@ -118,7 +126,7 @@ CREATE TABLE index_sections (
 -- all the scam repos, if fasttext algorithm flags a repo
 -- to review it will be added to this table as quarantined, if no problem, it will continue.
 CREATE TABLE repo_pipeline_queue (
-    id VARCHAR(150) PRIMARY KEY COLLATE NOCASE,
+    id VARCHAR(150) NOT NULL PRIMARY KEY COLLATE NOCASE,
     type_of_repo VARCHAR(10) NOT NULL,           -- 'package' or 'program'
     status VARCHAR(20) NOT NULL DEFAULT 'pending_check', -- 'pending_check', 'safe', 'quarantined', 'indexed'
     reason TEXT,
@@ -129,7 +137,7 @@ CREATE TABLE repo_pipeline_queue (
 -- These are only the users who are either spamming or
 -- shipping malware.
 CREATE TABLE banned_users (
-    id VARCHAR(45) PRIMARY KEY COLLATE NOCASE,
+    id VARCHAR(45) NOT NULL PRIMARY KEY COLLATE NOCASE,
     banned_at INTEGER NOT NULL,
     reason TEXT
 );
@@ -139,7 +147,7 @@ CREATE TABLE banned_users (
 -- to improve the accuracy of the Fast text algorithm
 -- which detects such repos.
 CREATE TABLE banned_repos (
-    id VARCHAR(150) PRIMARY KEY COLLATE NOCASE,
+    id VARCHAR(150) NOT NULL PRIMARY KEY COLLATE NOCASE,
     banned_at INTEGER NOT NULL,
     reason TEXT
 );

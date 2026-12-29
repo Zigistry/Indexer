@@ -35,7 +35,8 @@ CREATE INDEX idx_releases_repo_publish ON releases (repo_id, published_at DESC);
 
 CREATE INDEX idx_topics_topic ON repo_topics (topic, repo_id);
 
+CREATE INDEX idx_dependents_dependent ON repo_dependents (dependent_repo_id);
+
 CREATE INDEX idx_users_platform_id ON users (platform_id);
 
 CREATE INDEX idx_pipeline_status ON repo_pipeline_queue (status, queued_at);
-
