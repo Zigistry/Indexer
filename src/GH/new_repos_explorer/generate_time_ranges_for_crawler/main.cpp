@@ -4,7 +4,7 @@
  * further details.
  *
  * This file will break a given timeline into
- * multiple ranges which contain < 1000 repositories.
+ * multiple ranges. Such that each range contains < 1000 repositories.
  *
  * Because GitHub can only return < 1000 repositories
  * per query, breaking the timeline like this helps

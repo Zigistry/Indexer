@@ -1,0 +1,46 @@
+body {
+    background-color: black;
+    color: white;
+    font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Liberation Sans, Helvetica Neue, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji;
+}
+header>div {
+    border-bottom: 5px solid #f7a41d;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 10px;
+    padding-top: 10px;
+}
+
+header>div>div {
+    font-size: 20px;
+    width: 1000px;
+    display: flex;
+    align-items: center;
+}
+
+header>div>div>strong {
+    font-size: 5rem;
+}
+
+header>div>div>strong>span {
+    color: #f7a41d;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+header > nav > span {
+    padding: 10px;
+    display: flex;
+    width:1000px;
+}
+header > nav > span > a {
+    margin-right: 10px;
+}
+header > nav {
+    background-color: #737475;
+    display: flex;
+    justify-content: center;
+}

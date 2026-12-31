@@ -1,3 +1,15 @@
+/*
+ * Copyright (c) Rohan Vashisht 2026.
+ * Please check LICENSE.txt and LICENSE-ADDITIONAL.txt for
+ * further details.
+ *
+ * 
+ * This is the indexer, it is responsible to
+ * fetch and store the details of the repositories
+ * discovered by the crawler.
+ */
+
+
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -38,12 +50,9 @@ void mark_in_database_for_manual_review(SQLite::Database& database, const RepoNa
 }
 
 void Index_repo(SQLite::Database& db, const RepoName& repo, RepoGitFolderHandler handler) {
-    const std::string readme_content = handler.get_readme_content();
-    const std::string sanitized_readme = remove_emojis(readme_content);
-    SQLite::Statement add_readme_to_db(db, R"""(
-    )""");
-
-
+    const auto info = fetch_repository_from_github();
+    std::cout << info.dump() << std::endl;
+    // const std::string readme = process_readme();
 }
 
 int main()

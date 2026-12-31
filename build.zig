@@ -28,7 +28,7 @@ fn generate_base_module(b: *std.Build, target: std.Build.ResolvedTarget, optimiz
     });
 
     base_mod.addCSourceFile(.{
-        .file = b.path("src/GH/generate_time_ranges.cpp"),
+        .file = b.path("src/GH/new_repos_explorer/generate_time_ranges_for_crawler/main.cpp"),
         .flags = &.{
             "-std=c++23",
             "-fopenmp",
