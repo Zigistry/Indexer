@@ -1,37 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang=en>
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=0.1, initial-scale=1.0">
+    <meta charset=UTF-8>
+    <meta name=viewport content="width=0.1, initial-scale=1.0">
     <title>Zigistry: Zig package + programs index</title>
-    <link rel="stylesheet" href="main.css">
+    <link rel=stylesheet href=main.css>
 </head>
 
 <body>
     <header>
-        <div>
-            <div>
-                <strong>
-                    <span>Zig</span>istry
-                </strong>
-            </div>
+        <div class=container>
+            <h1 id=page-title>
+                <span>Zig</span>istry
+            </h1>
         </div>
         <nav>
-            <span>
-                <a>Packages</a>
-                <a>Programs</a>
-                <a>Graph</a>
-                <a>About</a>
-                <a>Help</a>
-            </span>
+            <div class=container>
+                <a href="/">Packages</a>
+                <a href="/programs">Programs</a>
+                <a href="/graph">Graph</a>
+                <a href="/about">About</a>
+                <a href="/help">Help</a>
+            </div>
         </nav>
     </header>
 
     <main>
-
+        <section id=search-area>
+            <div class=container>
+                <button>Search</button>
+                <input id=search placeholder="Search Ziglang packages..." type=text>
+            </div>
+        </section>
+        <section class=container>
+            <h2>Recently Updated</h2>
+            <section>
+                <div class=card>
+                    <h3>zig-package</h3>
+                </div>
+            </section>
+        </section>
     </main>
-
+    <section>
+        
+    </section>
     <footer>
 
     </footer>

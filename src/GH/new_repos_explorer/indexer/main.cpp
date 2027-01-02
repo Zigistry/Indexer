@@ -52,9 +52,9 @@ void mark_in_database_for_manual_review(SQLite::Database& database, const RepoNa
 void Index_repo(SQLite::Database& db, const RepoName& repo, RepoGitFolderHandler handler) {
     const auto info = fetch_repository_from_github();
     std::cout << info.dump() << std::endl;
-    // const std::string readme = process_readme();
+    process_readme(db, repo, handler, description, topics, row_id);
+    
 }
-
 int main()
 {
     std::ifstream input_file("./tmp/github_every_repo_name_and_owner_name.txt");
